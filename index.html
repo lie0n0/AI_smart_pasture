@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스마트 목장 Smart Ranch</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐄</text></svg>">
+<style>
+:root{
+  --bg:#f2f5f1; --card:#ffffff; --ink:#18231c; --muted:#5c6b60; --line:#e3e9e2;
+  --brand:#1e7a3c; --brand-2:#2f9e54; --brand-bg:#e8f5ec;
+  --amber:#b45309; --amber-bg:#fdf3e3; --red:#c62828; --red-bg:#fdeaea;
+  --blue:#1d4ed8; --blue-bg:#e8f0fe; --violet:#6d28d9; --violet-bg:#f1e9fd;
+  --cyan:#0e7490; --cyan-bg:#e0f4f8;
+  --radius:14px; --shadow:0 1px 3px rgba(24,35,28,.08),0 8px 24px -12px rgba(24,35,28,.18);
+  --font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:14px}
+.hidden{display:none!important}
+/* ── Header ── */
+header{position:sticky;top:0;z-index:50;background:#14341f;color:#fff;box-shadow:var(--shadow)}
+.hd-wrap{max-width:1400px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px}
+.hd-logo{font-size:26px;line-height:1}
+.hd-title{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.hd-title small{display:block;font-size:11px;font-weight:500;color:#a8d5b4;letter-spacing:1px}
+.hd-right{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12.5px;color:#cfe6d6}
+.hd-date{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:20px}
+.hd-bell{position:relative;background:rgba(255,255,255,.12);border:0;border-radius:50%;width:38px;height:38px;color:#fff;font-size:17px;transition:.2s}
+.hd-bell:hover{background:rgba(255,255,255,.25)}
+.hd-bell .dot{position:absolute;top:7px;right:8px;background:#ff5252;color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;min-width:16px}
+/* ── Nav tabs ── */
+nav{position:sticky;top:66px;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+.nav-wrap{max-width:1400px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.nav-wrap a{display:flex;align-items:center;gap:7px;padding:13px 16px;font-size:13.5px;font-weight:700;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;transition:.15s}
+.nav-wrap a:hover{color:var(--brand)}
+.nav-wrap a.active{color:var(--brand);border-bottom-color:var(--brand)}
+/* ── Layout ── */
+main{max-width:1400px;margin:0 auto;padding:24px}
+section{scroll-margin-top:132px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.sec-head h2{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.sec-head .sub{font-size:12.5px;color:var(--muted)}
+.sec-head .spacer{flex:1}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}.nav-wrap a{flex:1;justify-content:center;padding:12px 6px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card h3{font-size:14.5px;font-weight:800;margin-bottom:4px}
+.card .card-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.card-t{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card-t .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+/* ── KPI cards ── */
+.kpi{padding:16px 18px;position:relative;overflow:hidden}
+.kpi .k-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.kpi .k-value{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.kpi .k-value small{font-size:13px;color:var(--muted);font-weight:600;margin-left:4px}
+.kpi .k-delta{font-size:11.5px;margin-top:4px;color:var(--muted)}
+.kpi .k-delta .up{color:var(--brand);font-weight:700}
+.kpi .k-delta .down{color:var(--red);font-weight:700}
+.kpi .k-icon{position:absolute;right:14px;top:14px;font-size:22px;opacity:.85}
+/* ── Tables ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap;background:#fafbfa}
+td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr{transition:.12s}
+tbody tr:hover{background:#f6faf6}
+tbody tr.clickable{cursor:pointer}
+/* ── Badges / chips ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.b-green{background:var(--brand-bg);color:var(--brand)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-violet{background:var(--violet-bg);color:var(--violet)}
+.b-cyan{background:var(--cyan-bg);color:var(--cyan)}
+.b-gray{background:#eef1ee;color:#4b554d}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;font-weight:600;color:var(--muted);transition:.15s}
+.chip:hover{border-color:var(--brand-2);color:var(--brand)}
+.chip.on{background:var(--brand-bg);border-color:var(--brand-2);color:var(--brand)}
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;transition:.15s;color:#fff}
+.btn-primary{background:var(--brand)}
+.btn-primary:hover{background:var(--brand-2)}
+.btn-outline{background:#fff;color:var(--brand);border:1.5px solid var(--brand-2)}
+.btn-outline:hover{background:var(--brand-bg)}
+.btn-danger{background:var(--red)}
+.btn-danger:hover{background:#b91c1c}
+.btn-ghost{background:#fff;color:var(--muted);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:#c9d2ca;color:var(--ink)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn{background:#fff;border:1.5px solid var(--line);border-radius:9px;width:32px;height:32px;font-size:14px;color:var(--muted);transition:.15s}
+.icon-btn:hover{border-color:var(--brand-2);color:var(--brand)}
+/* ── Forms ── */
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld label{font-size:12px;font-weight:700;color:var(--muted)}
+.fld input,.fld select{border:1.5px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff;outline:none;transition:.15s}
+.fld input:focus,.fld select:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(47,158,84,.15)}
+.search-box{position:relative}
+.search-box input{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px 9px 34px;width:230px;outline:none;transition:.15s}
+.search-box input:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(47,158,84,.15);width:260px}
+.search-box .s-ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#9aa79d;font-size:13px}
+/* ── Switch ── */
+.sw{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw .sl{position:absolute;inset:0;background:#ccd4cc;border-radius:20px;transition:.2s;cursor:pointer}
+.sw .sl:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+.sl{background:var(--brand)}
+.sw input:checked+.sl:before{transform:translateX(18px)}
+/* ── Facility cards ── */
+.fac-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.fac-head .nm{font-size:14.5px;font-weight:800;flex:1}
+.sens-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sensor{background:#f7f9f6;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sensor .s-nm{font-size:10.5px;color:var(--muted);font-weight:700}
+.sensor .s-v{font-size:15px;font-weight:800;margin-top:2px}
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctrl{display:flex;align-items:center;justify-content:space-between;background:#f7f9f6;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;font-weight:700}
+.ctrl .c-st{font-size:11px;color:var(--muted);font-weight:600}
+/* ── Progress / meters ── */
+.meter{background:#e9eee8;border-radius:10px;height:9px;overflow:hidden;position:relative}
+.meter>i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--brand-2),var(--brand));transition:width .6s}
+.meter.red>i{background:linear-gradient(90deg,#f59e42,#c62828)}
+.meter.blue>i{background:linear-gradient(90deg,#60a5fa,#1d4ed8)}
+.meter.violet>i{background:linear-gradient(90deg,#a78bfa,#6d28d9)}
+.meter.cyan>i{background:linear-gradient(90deg,#22d3ee,#0e7490)}
+/* ── Alert drawer ── */
+.drawer{position:fixed;top:0;right:-420px;width:400px;max-width:92vw;height:100%;background:#fff;z-index:100;box-shadow:-8px 0 30px rgba(0,0,0,.15);transition:right .28s ease;display:flex;flex-direction:column}
+.drawer.open{right:0}
+.drawer-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer-head h3{font-size:15px;font-weight:800;flex:1}
+.drawer-body{padding:16px 20px;overflow-y:auto;flex:1}
+.al-item{display:flex;gap:11px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.al-item:last-child{border-bottom:0}
+.al-item .a-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.al-item .a-t{font-size:13px;font-weight:700}
+.al-item .a-d{font-size:11.5px;color:var(--muted);margin-top:2px}
+/* ── Modal ── */
+.modal-bg{position:fixed;inset:0;background:rgba(16,26,18,.5);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.2s}
+.modal-bg.open{opacity:1;pointer-events:auto}
+.modal{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);transform:translateY(14px);transition:.2s}
+.modal-bg.open .modal{transform:none}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#fff;z-index:2;border-radius:16px 16px 0 0}
+.modal-head h3{font-size:16px;font-weight:800;flex:1}
+.modal-body{padding:20px 22px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:#fff;border-radius:0 0 16px 16px}
+/* ── KV rows ── */
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted);font-weight:600}
+.kv .v{font-weight:800}
+/* ── Range slider ── */
+input[type=range]{width:100%;accent-color:var(--brand);height:4px}
+/* ── Footer ── */
+footer{max-width:1400px;margin:10px auto 30px;padding:0 24px;color:var(--muted);font-size:11.5px;text-align:center}
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#c3cfc4;border-radius:10px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-wrap">
+    <div class="hd-logo">🐄</div>
+    <div class="hd-title">스마트 목장<small>SMART RANCH</small></div>
+    <div class="hd-right">
+      <span id="hdFarm" class="hd-date">🌾</span>
+      <span id="hdDate" class="hd-date"></span>
+      <button class="hd-bell" id="bellBtn" title="알림">🔔<span class="dot hidden" id="bellDot">0</span></button>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-wrap" id="navTabs">
+    <a href="#sec-dashboard" data-sec="dashboard" class="active">📊 대시보드</a>
+    <a href="#sec-animals" data-sec="animals">🐄 두수 관리</a>
+    <a href="#sec-smartfarm" data-sec="smartfarm">🏭 스마트팜</a>
+    <a href="#sec-carbon" data-sec="carbon">🌱 탄소 발자국</a>
+    <a href="#sec-settings" data-sec="settings">⚙️ 설정</a>
+  </div>
+</nav>
+
+<main>
+  <!-- ══════════ DASHBOARD ══════════ -->
+  <section id="sec-dashboard" class="sec">
+    <div class="sec-head">
+      <h2>📊 대시보드</h2>
+      <span class="sub" id="dbSub"></span>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm" id="quickAdd">＋ 두수 추가</button>
+    </div>
+    <div class="grid g4" id="kpiGrid"></div>
+
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--amber-bg)">⚠️</div><div><h3>시설 알림</h3><div class="card-sub">센서 이상 감지 현황</div></div></div>
+        <div id="dashAlerts" style="max-height:240px;overflow-y:auto"></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--brand-bg)">🌱</div><div><h3>연간 탄소 배출 구성</h3><div class="card-sub">부문별 tCO₂e/년</div></div></div>
+        <div id="dashDonut" style="height:200px"></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--cyan-bg)">⚡</div><div><h3>재생에너지 생산</h3><div class="card-sub">태양광 · 풍력 · 바이오가스</div></div></div>
+        <div id="dashEnergy" style="height:200px"></div>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--violet-bg)">🌾</div><div><h3>예상 감축 조치</h3><div class="card-sub">적용 시 연간 절감 효과</div></div></div>
+        <div id="dashReductions"></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--blue-bg)">🧬</div><div><h3>건강 분포</h3><div class="card-sub">전체 두수 상태 비율</div></div></div>
+        <div id="dashHealth"></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--red-bg)">🆘</div><div><h3>집중 케어 대상</h3><div class="card-sub">건강 알림이 있는 두수</div></div></div>
+        <div id="dashCare" style="max-height:240px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ ANIMALS ══════════ -->
+  <section id="sec-animals" class="sec">
+    <div class="sec-head">
+      <h2>🐄 두수 관리</h2>
+      <span class="sub" id="anSub"></span>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm" id="addAnimalBtn">＋ 두수 추가</button>
+      <button class="btn btn-danger btn-sm hidden" id="bulkDelBtn">🗑 삭제</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+        <div class="search-box"><span class="s-ic">🔍</span><input id="anSearch" placeholder="이름 / 귀표 번호 검색"></div>
+        <select id="anZone" class="chip" style="border:1.5px solid var(--line);padding:7px 12px;border-radius:20px;font-size:12.5px;font-weight:600;background:#fff;color:var(--muted)"></select>
+        <select id="anType" class="chip" style="border:1.5px solid var(--line);padding:7px 12px;border-radius:20px;font-size:12.5px;font-weight:600;background:#fff;color:var(--muted)"></select>
+        <select id="anHealth" class="chip" style="border:1.5px solid var(--line);padding:7px 12px;border-radius:20px;font-size:12.5px;font-weight:600;background:#fff;color:var(--muted)">
+          <option value="">건강 전체</option><option value="건강">건강</option><option value="주의">주의</option><option value="위험">위험</option>
+        </select>
+        <select id="anSort" class="chip" style="border:1.5px solid var(--line);padding:7px 12px;border-radius:20px;font-size:12.5px;font-weight:600;background:#fff;color:var(--muted)">
+          <option value="ear">귀표 순</option><option value="name">이름 순</option><option value="weightD">무게 높은 순</option><option value="weightA">무게 낮은 순</option>
+        </select>
+        <span class="chip" id="anCount" style="cursor:default"></span>
+        <div class="spacer" style="flex:1"></div>
+        <button class="btn btn-outline btn-sm" id="selAll">전체 선택</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:32px"><input type="checkbox" id="anAllChk"></th>
+            <th>귀표</th><th>이름</th><th>품종</th><th>구역</th><th>체중(kg)</th><th>월령</th><th>임신</th><th>건강</th><th>최종 체크</th><th>알림</th><th></th>
+          </tr></thead>
+          <tbody id="anTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <!-- ══════════ SMART FARM ══════════ -->
+  <section id="sec-smartfarm" class="sec">
+    <div class="sec-head">
+      <h2>🏭 스마트팜 제어</h2>
+      <span class="sub">시설 센서 · 자동화 규칙 · 에너지 설비 실시간 모니터링</span>
+      <div class="spacer"></div>
+      <span class="badge b-green" id="sfLive">● 실시간</span>
+    </div>
+    <div class="sec-head" style="margin-bottom:10px"><h2 style="font-size:15px">🏠 시설별 센서 & 제어</h2><span class="sub">자동 모드에서 규칙에 따라 장비가 작동합니다</span></div>
+    <div class="grid g3" id="facGrid"></div>
+
+    <div class="sec-head" style="margin-top:26px;margin-bottom:10px"><h2 style="font-size:15px">🤖 자동화 규칙</h2>
+      <span class="sub">조건 충족 시 장비 자동 작동 (쿨다운 10분)</span>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm" id="addRuleBtn">＋ 규칙 추가</button>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table>
+      <thead><tr><th>규칙</th><th>조건</th><th>실행</th><th>상태</th><th>최근 발동</th><th></th></tr></thead>
+      <tbody id="ruleTbody"></tbody>
+    </table></div></div>
+
+    <div class="sec-head" style="margin-top:26px;margin-bottom:10px"><h2 style="font-size:15px">⚡ 에너지 설비</h2><span class="sub">탄소 전력 생산 현황 (연간)</span></div>
+    <div class="grid g3" id="energyGrid"></div>
+  </section>
+
+  <!-- ══════════ CARBON ══════════ -->
+  <section id="sec-carbon" class="sec">
+    <div class="sec-head">
+      <h2>🌱 탄소 발자국</h2>
+      <span class="sub">농장 단위 온실가스 배출 · 상쇄 · 전력 생산 · 감축 분석</span>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm" id="calcNow">📡 지금 측정</button>
+    </div>
+    <div class="grid g4" id="carbonKpi"></div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--red-bg)">🏭</div><div><h3>배출 부문 분석</h3><div class="card-sub">항목별 연간 tCO₂e</div></div></div>
+        <div id="carbonBars" style="height:230px"></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--brand-bg)">📡</div><div><h3>자동 계측 현황</h3><div class="card-sub">아두이노/게이트웨이 센서 실시간 수집 → 자동 산출</div></div>
+          <span class="badge b-green" id="sensLive">● 측정 중</span></div>
+        <div id="sensorPanel"></div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--cyan-bg)">⚡</div><div><h3>탄소 전력 생산</h3><div class="card-sub">재생에너지 발전량의 그리드 전력 대체 효과</div></div></div>
+        <div class="grid g2" style="gap:10px">
+          <div id="powerDonut" style="height:200px"></div>
+          <div><div id="powerTable"></div>
+            <div class="kv" style="margin-top:8px;border-bottom:0"><span class="k">합계</span><span class="v" id="powerTotal">0 tCO₂e</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--violet-bg)">♻️</div><div><h3>상쇄 (오프셋)</h3><div class="card-sub">탄소 흡수 · 감축 인증 사업</div></div></div>
+        <div id="offsetList"></div>
+        <button class="btn btn-outline btn-sm" id="addOffsetBtn" style="margin-top:12px">＋ 상쇄 추가</button>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--blue-bg)">📉</div><div><h3>감축 조치 (예상 감축량)</h3><div class="card-sub">적용 시 연간 기대 효과</div></div></div>
+        <div id="reductionList"></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--amber-bg)">📈</div><div><h3>넷제로 로드맵</h3><div class="card-sub">배출·상쇄·감축 균형 시뮬레이션</div></div></div>
+        <div id="roadmap"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-t"><div class="ic" style="background:var(--brand-bg)">📋</div><div><h3>계측 집계 (일일 평균 → 연간 환산)</h3><div class="card-sub">센서 누적량을 측정 기간 기준으로 자동 환산합니다</div></div></div>
+      <div id="actTable"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ SETTINGS ══════════ -->
+  <section id="sec-settings" class="sec">
+    <div class="sec-head"><h2>⚙️ 설정</h2><span class="sub">농장 정보 · 탄소 계수 · 데이터 관리</span></div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--brand-bg)">🌾</div><div><h3>농장 정보</h3><div class="card-sub">대시보드에 표시됩니다</div></div></div>
+        <div class="fld"><label>농장 이름</label><input id="setName"></div>
+        <div class="fld"><label>위치</label><input id="setLoc" placeholder="예: 경상북도 상주시"></div>
+        <div class="fld"><label>면적 (ha)</label><input id="setArea" type="number" min="0" step="0.1"></div>
+        <button class="btn btn-primary" id="saveFarm">저장</button>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--cyan-bg)">🧮</div><div><h3>탄소 계수</h3><div class="card-sub">IPCC 기본값 기준, 직접 수정 가능</div></div></div>
+        <div class="fld"><label>GWP 메탄 (CH₄) [tCO₂e/t]</label><input id="setGwp" type="number" step="1"></div>
+        <div class="fld"><label>그리드 전력 계수 [tCO₂e/MWh]</label><input id="setElec" type="number" step="0.001"></div>
+        <div class="fld"><label>경유 계수 [tCO₂e/L]</label><input id="setDiesel" type="number" step="0.00001"></div>
+        <div class="fld"><label>사료 계수 [tCO₂e/톤]</label><input id="setFeed" type="number" step="0.1"></div>
+        <div class="fld"><label>수송 계수 [tCO₂e/km]</label><input id="setTrans" type="number" step="0.00001"></div>
+        <button class="btn btn-primary" id="saveFactors">계수 저장</button>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--violet-bg)">🗄</div><div><h3>데이터 관리</h3><div class="card-sub">브라우저 로컬에 저장됩니다</div></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-outline" id="exportBtn">📤 내보내기 (JSON)</button>
+          <button class="btn btn-outline" id="importBtn">📥 가져오기</button>
+          <input type="file" id="importFile" accept=".json" class="hidden">
+          <button class="btn btn-danger" id="resetBtn">🗑 데이터 초기화</button>
+        </div>
+        <div class="kv" style="margin-top:16px"><span class="k">저장 용량</span><span class="v" id="storageSize">-</span></div>
+        <div class="kv"><span class="k">시뮬레이션</span><span class="v" id="simStatus">5초 주기 센서 갱신</span></div>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-t"><div class="ic" style="background:var(--amber-bg)">🔌</div><div><h3>센서·하드웨어 연동</h3><div class="card-sub">아두이노/ESP32 게이트웨이 (gateway.py) — SSE 실측 수신 · 웹 제어 전송</div></div>
+          <span class="badge b-green" id="gwState">● 대기 중</span></div>
+        <div class="grid g4" style="gap:10px">
+          <div class="fld"><label>게이트웨이 호스트</label><input id="gwHost" placeholder="localhost"></div>
+          <div class="fld"><label>포트</label><input id="gwPort" type="number" value="8765"></div>
+          <div class="fld"><label>시뮬레이션 모드</label><label class="sw" style="margin-top:8px"><input type="checkbox" id="simToggle" ${state.sim.on?'checked':''}><span class="sl"></span></label></div>
+          <div style="display:flex;gap:8px;align-items:flex-end">
+            <button class="btn btn-primary btn-sm" id="saveGw">설정 저장</button>
+            <button class="btn btn-outline btn-sm" id="gwToggle">🔁 연결 토글</button>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.7" id="gwNote">
+          📡 <b>수집 센서:</b> 전력(ELEC_M) · 경유(FUEL_M) · 사료(FEED_M) · 수송(TRUCK_G) · 장내발효 CH₄(CH4_A) · 분뇨 CH₄(MANURE_A) · 외기온도(TEMP_S) · 대기 CO₂(AMBIENT_CO2)<br>
+          🔧 <b>제어 장치:</b> 시설별 장비 ON/OFF — 게이트웨이 `/control` 로 전송됩니다.<br>
+          📦 <b>실행:</b> <code>python3 gateway.py --port /dev/ttyUSB0 --baud 9600</code> (시리얼 미지정 시 데모 모드)
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-t"><div class="ic" style="background:var(--amber-bg)">ℹ️</div><div><h3>계산 방법</h3></div></div>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.7" id="methodNote"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>스마트 목장 Smart Ranch · 데이터는 브라우저 localStorage에만 저장됩니다 · 탄소 계수: IPCC 2019 · GWP100 CH₄ = 28</footer>
+
+<!-- 알림 서랍 -->
+<div class="drawer" id="drawer">
+  <div class="drawer-head"><h3>🔔 실시간 알림</h3><button class="icon-btn" id="drawerClose">✕</button></div>
+  <div class="drawer-body" id="alList"></div>
+</div>
+
+<!-- 동물 상세 모달 -->
+<div class="modal-bg" id="anModalBg">
+  <div class="modal">
+    <div class="modal-head"><h3 id="anModalTitle">동물 상세</h3><button class="icon-btn" data-close="anModalBg">✕</button></div>
+    <div class="modal-body" id="anModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" data-close="anModalBg">닫기</button>
+      <button class="btn btn-primary btn-sm hidden" id="anSaveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 두수 추가 모달 -->
+<div class="modal-bg" id="addModalBg">
+  <div class="modal">
+    <div class="modal-head"><h3>두수 추가</h3><button class="icon-btn" data-close="addModalBg">✕</button></div>
+    <div class="modal-body">
+      <div class="fld"><label>품종</label><select id="addType"><option value="한우">한우</option><option value="젖소">젖소</option></select></div>
+      <div class="fld"><label>구역</label><select id="addZone"></select></div>
+      <div class="fld"><label>이름</label><input id="addName" placeholder="예: 꽃분이"></div>
+      <div class="fld"><label>체중 (kg)</label><input id="addWeight" type="number" min="20" value="500"></div>
+      <div class="fld"><label>월령 (개월)</label><input id="addAge" type="number" min="1" value="24"></div>
+      <div class="fld"><label>건강 상태</label><select id="addHealth"><option>건강</option><option>주의</option><option>위험</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="addModalBg">취소</button><button class="btn btn-primary" id="addSave">추가</button></div>
+  </div>
+</div>
+
+<!-- 규칙 추가 모달 -->
+<div class="modal-bg" id="ruleModalBg">
+  <div class="modal">
+    <div class="modal-head"><h3>자동화 규칙 추가</h3><button class="icon-btn" data-close="ruleModalBg">✕</button></div>
+    <div class="modal-body">
+      <div class="fld"><label>센서 조건</label><select id="ruleSensor">
+        <option value="temp">온도 (°C)</option><option value="hum">습도 (%)</option><option value="co2">CO₂ (ppm)</option><option value="light">조도 (lx)</option>
+      </select></div>
+      <div class="fld"><label>조건</label><select id="ruleOp"><option value="gt">보다 큼 (&gt;)</option><option value="lt">보다 작음 (&lt;)</option></select></div>
+      <div class="fld"><label>임계값</label><input id="ruleVal" type="number" step="1" value="30"></div>
+      <div class="fld"><label>실행 장비</label><select id="ruleDev"></select></div>
+      <div class="fld"><label>작동</label><select id="ruleAction"><option value="on">켜기</option><option value="off">끄기</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="ruleModalBg">취소</button><button class="btn btn-primary" id="ruleSave">추가</button></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════ Utils ═══════════ */
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const fmt=n=>n.toLocaleString('ko-KR');
+const fmt1=n=>Math.round(n*10)/10;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>(p||'ID')+'-'+Math.random().toString(36).slice(2,8);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const jitter=(v,pct)=>v*(1+(Math.random()-.5)*2*pct);
+const LS_KEY='smartranch.v1';
+
+/* ═══════════ State ═══════════ */
+let alerts=[];                 // 실시간 알림 (미리보기 포함)
+let editing=null;              // 편집 중 동물 id
+let ruleDevPool=[];            // 규칙 대상 장비 목록
+
+function load(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      if(d&&d.animals&&d.farm){
+        // v2 마이그레이션: 수동 입력(act) 저장본 → 자동 계측(metrics/gateway/sim) 구조 보강
+        const s=seed();
+        // 버그 코드가 남긴 오염 키(metrics.feed/elec/co2/enteric 등) 감지 → 해당 저장본은 폐기하고 재시드
+        const POLLUTED=['feed','elec','co2','diesel','temp','enteric','manure','trans'];
+        const polluted=d.metrics&&POLLUTED.some(k=>k in d.metrics);
+        if(!d.metrics||d.metrics.start===undefined||polluted){
+          d.metrics=Object.assign({},s.metrics);
+        }else{
+          // 누락 키 보강 (부분 저장본 안전 처리)
+          d.metrics=Object.assign({},s.metrics,d.metrics);
+          if(d.metrics.start===undefined)d.metrics.start=s.metrics.start;
+        }
+        d.gateway=d.gateway||{host:'localhost',port:8765,on:true};
+        d.sim=d.sim===undefined?{on:true}:d.sim;
+        return d;
+      }
+    }
+  }catch(e){}
+  return seed();
+}
+function save(){localStorage.setItem(LS_KEY,JSON.stringify(state));}
+function seed(){
+  const Z=['Z1','Z2','Z3','Z4'];
+  const animals=[];
+  const mk=(i,type,zone,health)=>({
+    id:uid('AN'), ear:'KR-'+String(2026000+i), name:NAMES[i%NAMES.length], type, zone,
+    weight:type==='한우'?Math.round(520+Math.random()*280):Math.round(580+Math.random()*120),
+    age:Math.round(10+Math.random()*96), pregnant:type==='젖소'&&Math.random()<.4, health,
+    lastCheck:daysAgo(Math.floor(Math.random()*30)), memo:'', manual:false
+  });
+  for(let i=0;i<416;i++)animals.push(mk(i,'한우',Z[i%4],i%22===0?'주의':(i%61===0?'위험':'건강')));
+  for(let i=0;i<104;i++)animals.push(mk(416+i,'젖소',Z[Math.floor(Math.random()*4)],i%18===0?'주의':(i%37===0?'위험':'건강')));
+  const facilities=[
+    {id:'F1',name:'외양간 A',type:'외양간',zone:'Z1',sensors:{temp:21,hum:58,co2:650,light:320},devices:{C1:{name:'환풍기',on:false,auto:true},C2:{name:'제습기',on:false,auto:true},C3:{name:'히터',on:false,auto:true}}},
+    {id:'F2',name:'외양간 B',type:'외양간',zone:'Z2',sensors:{temp:22,hum:60,co2:700,light:280},devices:{C1:{name:'환풍기',on:false,auto:true},C2:{name:'제습기',on:false,auto:true},C3:{name:'히터',on:false,auto:true}}},
+    {id:'F3',name:'착유실',type:'착유',zone:'Z3',sensors:{temp:19,hum:55,co2:520,light:400},devices:{C1:{name:'환풍기',on:false,auto:true},C2:{name:'살균등',on:false,auto:true}}},
+    {id:'F4',name:'사료 창고',type:'창고',zone:'Z2',sensors:{temp:17,hum:62,co2:430,light:200},devices:{C1:{name:'환풍기',on:false,auto:true},C2:{name:'제습기',on:false,auto:true}}},
+    {id:'F5',name:'축사 A',type:'축사',zone:'Z3',sensors:{temp:24,hum:66,co2:760,light:240},devices:{C1:{name:'환풍기',on:false,auto:true},C2:{name:'급수기',on:true,auto:true},C3:{name:'히터',on:false,auto:true}}},
+    {id:'F6',name:'축사 B',type:'축사',zone:'Z4',sensors:{temp:23,hum:64,co2:720,light:260},devices:{C1:{name:'환풍기',on:false,auto:true},C2:{name:'급수기',on:true,auto:true},C3:{name:'히터',on:false,auto:true}}},
+    {id:'F7',name:'분뇨 처리장',type:'처리',zone:'Z1',sensors:{temp:28,hum:70,co2:900,light:150},devices:{C1:{name:'교반기',on:false,auto:true},C2:{name:'탈취팬',on:false,auto:true}}},
+    {id:'F8',name:'방목장',type:'방목',zone:'Z4',sensors:{temp:25,hum:55,co2:400,light:520},devices:{C1:{name:'급수기',on:true,auto:true},C2:{name:'그늘막',on:false,auto:true}}}
+  ];
+  const rules=[
+    {id:uid('RL'),sensor:'temp',op:'gt',val:30,dev:'F1:C1',action:'on',on:true,last:null,cooldown:10},
+    {id:uid('RL'),sensor:'hum',op:'gt',val:75,dev:'F1:C2',action:'on',on:true,last:null,cooldown:10},
+    {id:uid('RL'),sensor:'co2',op:'gt',val:1200,dev:'F2:C1',action:'on',on:true,last:null,cooldown:10},
+    {id:uid('RL'),sensor:'temp',op:'lt',val:5,dev:'F5:C3',action:'on',on:true,last:null,cooldown:10},
+    {id:uid('RL'),sensor:'light',op:'lt',val:100,dev:'F8:C2',action:'on',on:true,last:null,cooldown:10}
+  ];
+  const energy=[
+    {id:'E1',name:'태양광 발전',kind:'solar',cap:'200 kW',mwh:320,note:'축사 지붕 2,200㎡',color:'#f59e0b'},
+    {id:'E2',name:'풍력 발전',kind:'wind',cap:'100 kW',mwh:150,note:'구릉지 터빈 2기',color:'#0ea5e9'},
+    {id:'E3',name:'바이오가스',kind:'biogas',cap:'50 kW',mwh:260,note:'분뇨 발효 → CH₄ 연소',color:'#22c55e'}
+  ];
+  const offsets=[
+    {id:uid('OF'),name:'조림사업 (국유림)',type:'조림',volume:12,unit:'ha',tco2:42,note:'2023년 식재, 연 3.5 t/ha'},
+    {id:uid('OF'),name:'바이오차 토양투입',type:'바이오차',volume:40,unit:'t',tco2:32,note:'분뇨 퇴비화 + 바이오차'},
+    {id:uid('OF'),name:'배출권 (KAU)',type:'크레딧',volume:50,unit:'tCO₂e',tco2:50,note:'KETS 시장 구매'}
+  ];
+  const reductions=[
+    {id:uid('RD'),name:'저메탄 사료첨가제',desc:'해조류/식물성 추출물 급여로 장내발효 CH₄ 15% 저감',tco2:200,on:true},
+    {id:uid('RD'),name:'전력 절감 프로그램',desc:'고효율 LED + 태양광 자가소비 확대 (전력 30% 절감)',tco2:38,on:true},
+    {id:uid('RD'),name:'분뇨 바이오가스화',desc:'액상 → 바이오가스 전환으로 분뇨 배출 40% 저감',tco2:113,on:false},
+    {id:uid('RD'),name:'방목 시간 확대',desc:'하절기 야간 방목으로 축사 냉방 전력 감축',tco2:15,on:false}
+  ];
+  return {
+    farm:{name:'청솔목장',loc:'경상북도 상주시',area:120},
+    animals, facilities, rules, energy, offsets, reductions,
+    metrics:{start:Date.now()-30*864e5, elec_kwh:23100, diesel_l:1812, feed_kg:14800, trans_km:7902, enteric_ch4:102, manure_ch4:27.5},
+    factors:{gwp:28,elec:0.472,diesel:0.00268,feed:0.8,trans:0.00017},
+    sim:{on:true},
+    gateway:{host:'localhost',port:8765,on:true},
+    updated:Date.now()
+  };
+}
+const NAMES='꽃분이,야무진이,먹보,새벽이,하늘이,누렁이,점박이,달래,복실이,우람이,은실이,큰코,보리,깨소금,모찌,백호,율무,메주,송아랑,단풍이,버들,소나무,콩이,옥수,가을이,설렁이,깔끔이,튼튼이,사랑이,행복이,마루,휘파람,별이,햇살,노을,봄이,여름이,가온이,라온이,다온이,고운이,슬기,미소,하루,그린이,에코,빛나리,찬이,현이,민이,용이,준이,훈이,우진이,서준이,도현이,재윤이,시우,지호,건우,현우,우빈,승우,주원,예준,유준,이준,민준,하준,도윤이,시윤이,은우,지우,준우,수호,건희,도훈,정우,준혁,진우,지환,윤재,승민,현준,정민,기범,태윤,태민,재현,동현,영민,상현,민재,동준,규민,현성,진호,민호,성민,광현,재훈,승현,태현,지훈,준영,민석,도엽,준서,윤호'.split(',');
+function daysAgo(n){const d=new Date(Date.now()-n*864e5);return d.toISOString().slice(0,10);}
+let state=load();
+
+/* ═══════════ Sensor & Measurement Model ═══════════ */
+// 계측 센서 정의: 아두이노/ESP32 게이트웨이에서 같은 sensor ID로 실측값이 들어옵니다.
+// cumulative=true 인 센서는 누적량(펄스) 방식, false 는 순시값(갱신) 방식입니다.
+const SENSOR_DEFS=[
+  {id:'ELEC_M', name:'전력 계량기', unit:'kWh',   icon:'⚡', kind:'elec',   cumulative:true,  ratePerSec:0.00892, span:30, desc:'CT 클램프 전력계 (축사·착유실)'},
+  {id:'FUEL_M', name:'경유 유량계', unit:'L',     icon:'⛽', kind:'diesel', cumulative:true,  ratePerSec:0.00070, span:40, desc:'발전기·트랙터 연료 유량계'},
+  {id:'FEED_M', name:'사료 계량 (호퍼)', unit:'kg', icon:'🌾', kind:'feed', cumulative:true,  ratePerSec:0.00571, span:25, desc:'배합사료 호퍼 로드셀'},
+  {id:'TRUCK_G',name:'수송 주행거리', unit:'km',   icon:'🚚', kind:'trans', cumulative:true,  ratePerSec:0.00305, span:60, desc:'GPS 추적기 주행거리 누적'},
+  {id:'CH4_A',  name:'장내발효 CH₄', unit:'kg/일', icon:'🐄', kind:'enteric', cumulative:false, ratePerSec:0, span:50, desc:'활동량·체중 추정 모델 → CH₄'},
+  {id:'MANURE_A',name:'분뇨관리 CH₄', unit:'kg/일', icon:'💩', kind:'manure', cumulative:false, ratePerSec:0, span:50, desc:'분뇨조 온도·pH 센서 → CH₄'},
+  {id:'TEMP_S', name:'외기 온도', unit:'°C',      icon:'🌡', kind:'temp',   cumulative:false, ratePerSec:0, span:20, desc:'기상 관측 (냉난방 영향)'},
+  {id:'AMBIENT_CO2', name:'대기 CO₂', unit:'ppm', icon:'🫁', kind:'co2',   cumulative:false, ratePerSec:0, span:30, desc:'외부 기준 CO₂ 농도'}
+];
+let sensors={};            // 센서 실시간 값 {id:{value,ts,mode:'sim'|'real'}}
+let es=null;               // EventSource (게이트웨이)
+let saveTick=0;            // 저장 절약용 카운터
+SENSOR_DEFS.forEach(d=>sensors[d.id]={value:d.kind==='temp'?24:d.kind==='co2'?421:d.cumulative?0:54.2,ts:Date.now(),mode:'sim'});
+
+// 외부(게이트웨이/아두이노) 또는 시뮬레이션에서 호출: 센서 ID + 측정값
+// cumulative 센서는 펄스(증분), 순시 센서는 값을 갱신합니다.
+const CUM_KEY={elec:'elec_kwh',diesel:'diesel_l',feed:'feed_kg',trans:'trans_km'};
+const INST_KEY={enteric:'enteric_ch4',manure:'manure_ch4',temp:'temp_c',co2:'co2_ppm'};
+function ingestReading(sid,value,mode){
+  const d=SENSOR_DEFS.find(x=>x.id===sid);if(!d)return;
+  const s=sensors[sid];
+  s.value=+value||0; s.ts=Date.now(); s.mode=mode||'real';
+  if(d.cumulative){
+    const key=CUM_KEY[d.kind];
+    state.metrics[key]=Math.max(0,(state.metrics[key]||0)+s.value);
+  }else if(INST_KEY[d.kind]){
+    state.metrics[INST_KEY[d.kind]]=s.value;
+  }
+  if(d.kind==='temp'&&state.facilities.length){
+    // 외기온도는 시설 센서와 연동되어 냉난방 규칙 평가에 사용
+    state.facilities.forEach(f=>{f.sensors.temp=Math.round((f.sensors.temp*3+s.value)/4);});
+  }
+  state.updated=Date.now();
+  if(++saveTick%8===0){save();}
+}
+// 시뮬레이션 측정: 실제 센서와 동일한 프로토콜로 읽기 값 생성
+function simReading(){
+  if(!state.sim.on)return;
+  const t=Date.now();
+  SENSOR_DEFS.forEach(d=>{
+    if(d.cumulative){
+      // 일정 간격마다 펄스 (누적)
+      if(t-sensors[d.id].ts>=d.span*1000){
+        const pulse=d.ratePerSec*(d.span*(0.7+Math.random()*0.6));
+        ingestReading(d.id,pulse,'sim');
+      }
+    }else if(d.kind==='enteric'||d.kind==='manure'||d.kind==='temp'||d.kind==='co2'){
+      if(t-sensors[d.id].ts>=d.span*1000){
+        const base=d.kind==='enteric'?state.metrics.enteric_ch4:d.kind==='manure'?state.metrics.manure_ch4:d.kind==='temp'?24:421;
+        const spread=d.kind==='temp'?3:d.kind==='co2'?12:4;
+        ingestReading(d.id,Math.max(0,base*(0.92+Math.random()*0.16)+ (Math.random()-0.5)*spread),'sim');
+      }
+    }
+  });
+}
+
+/* ═══════════ Carbon Model (계측 기반) ═══════════ */
+const MANURE_F={solid:1,liquid:1.3,biogas:.6};
+// 계측 누적량 → 일일 평균 → 연간 환산 → tCO₂e
+function calcCarbon(m,fac){
+  const f=fac||state.factors;
+  const days=Math.max((Date.now()-m.start)/864e5,0.1)||1;
+  const daily=v=>v/days;
+  const annual=v=>daily(v)*365;
+  const elec=annual(m.elec_kwh)/1000*f.elec;          // kWh→MWh
+  const diesel=annual(m.diesel_l)*f.diesel;
+  const feed=annual(m.feed_kg)/1000*f.feed;           // kg→톤
+  const trans=annual(m.trans_km)*f.trans;
+  const enteric=m.enteric_ch4*365/1000*f.gwp;         // kg CH₄/일
+  const manure=m.manure_ch4*365/1000*f.gwp;
+  const bySource=[
+    {k:'장내발효 (계측)',v:fmt1(enteric)},
+    {k:'분뇨관리 (계측)',v:fmt1(manure)},
+    {k:'사료 (계측)',v:fmt1(feed)},
+    {k:'전력 (계측)',v:fmt1(elec)},
+    {k:'경유 (계측)',v:fmt1(diesel)},
+    {k:'수송 (계측)',v:fmt1(trans)}
+  ].filter(x=>x.v>0);
+  const total=fmt1(bySource.reduce((s,x)=>s+x.v,0));
+  // 두수 기반 추정(대조용): 실제 계측값과 비교 표시
+  const han=state.animals.filter(a=>a.type==='한우').length, dai=state.animals.filter(a=>a.type==='젖소').length;
+  const estEnteric=(han*62+dai*112)*f.gwp/1000;
+  const estManure=(han*18+dai*25)*f.gwp/1000;
+  return {bySource,total,daily,annual,elec,diesel,feed,trans,enteric,manure,estEnteric,estManure,days};
+}
+function powerAvoided(energy,fac){return energy.map(e=>({...e,tco2:fmt1(e.mwh*(fac||state.factors).elec)}));}
+function offsetTotal(offsets){return fmt1(offsets.reduce((s,o)=>s+o.tco2,0));}
+function reductionTotal(reductions){return fmt1(reductions.filter(r=>r.on).reduce((s,r)=>s+r.tco2,0));}
+function netEmission(){const c=calcCarbon(state.metrics,state.factors);return fmt1(c.total-offsetTotal(state.offsets)-reductionTotal(state.reductions));}
+/* ═══════════ SVG Charts ═══════════ */
+function polar(cx,cy,r,a){a=(a-90)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arcPath(cx,cy,r,a0,a1){const[sx,sy]=polar(cx,cy,r,a0),[ex,ey]=polar(cx,cy,r,a1);const l=a1-a0>180?1:0;return`M${cx},${cy} L${sx},${sy} A${r},${r} 0 ${l} 1 ${ex},${ey} Z`;}
+function donutChart(el,items){
+  const t=items.reduce((s,i)=>s+i.value,0)||1;let a0=0;const total=360*0.999;
+  const segs=items.map(i=>{const a1=a0+i.value/t*total;const d=arcPath(100,100,72,a0,a1);a0=a1;return`<path d="${d}" fill="${i.color}" opacity=".92"><title>${esc(i.label)}: ${fmt(i.value)}</title></path>`;}).join('');
+  el.innerHTML=`<svg viewBox="0 0 200 200" style="width:100%;height:100%"><g>${segs}</g><text x="100" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6b60">합계</text><text x="100" y="114" text-anchor="middle" font-size="17" font-weight="800" fill="#18231c">${fmt(t)}</text></svg>
+  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.5px">${items.map(i=>`<span style="display:flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:3px;background:${i.color};display:inline-block"></i>${esc(i.label)} <b>${fmt(i.value)}</b></span>`).join('')}</div>`;
+}
+function barV(el,items){
+  const m=Math.max(...items.map(i=>i.value),1);
+  el.innerHTML=`<div style="display:flex;align-items:flex-end;gap:12px;height:100%;padding-top:14px">
+    ${items.map(i=>{const h=Math.max(3,i.value/m*100);return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0">
+      <b style="font-size:11px;color:#18231c">${fmt1(i.value)}</b>
+      <div style="width:100%;max-width:52px;background:linear-gradient(180deg,#2f9e54,#1e7a3c);border-radius:7px 7px 0 0;height:${h}%;opacity:.9;transition:height .5s" title="${esc(i.label)}"></div>
+      <span style="font-size:10.5px;color:#5c6b60;text-align:center;line-height:1.25;white-space:nowrap">${esc(i.label)}</span>
+    </div>`;}).join('')}
+  </div>`;
+}
+function barH(el,items,color='#0e7490'){
+  const m=Math.max(...items.map(i=>i.value),1);
+  el.innerHTML=items.map(i=>`<div style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:3px"><span>${esc(i.label)}</span><span>${fmt1(i.value)} ${i.unit||''}</span></div>
+    <div class="meter" style="height:8px"><i style="width:${Math.max(2,i.value/m*100)}%;background:${color}"></i></div></div>`).join('');
+}
+
+/* ═══════════ Alerts ═══════════ */
+function addAlert(type,title,desc){
+  const cfg={warn:{ic:'⚠️',bg:'var(--amber-bg)'},err:{ic:'🔴',bg:'var(--red-bg)'},ok:{ic:'✅',bg:'var(--brand-bg)'},info:{ic:'ℹ️',bg:'var(--blue-bg)'}}[type]||{ic:'ℹ️',bg:'var(--blue-bg)'};
+  alerts.unshift({id:uid('AL'),...cfg,title,desc,time:new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})});
+  if(alerts.length>50)alerts.pop();
+  renderAlerts();
+}
+function renderAlerts(){
+  $('#bellDot').textContent=alerts.length;
+  $('#bellDot').classList.toggle('hidden',alerts.length===0);
+  $('#alList').innerHTML=alerts.length?alerts.map(a=>`<div class="al-item"><div class="a-ic" style="background:${a.bg}">${a.ic}</div>
+    <div style="flex:1"><div class="a-t">${esc(a.title)}</div><div class="a-d">${esc(a.desc)} · ${a.time}</div></div></div>`).join(''):'<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0">알림이 없습니다 🎉</div>';
+  renderDashAlerts();
+}
+
+/* ═══════════ Dashboard ═══════════ */
+function renderKpis(){
+  const c=calcCarbon(state.metrics,state.factors);
+  const nA=state.animals.length;
+  const risk=state.animals.filter(a=>a.health==='위험').length;
+  const warn=state.animals.filter(a=>a.health==='주의').length;
+  const mwh=state.energy.reduce((s,e)=>s+e.mwh,0);
+  const avoid=powerAvoided(state.energy,state.factors).reduce((s,e)=>s+e.tco2,0);
+  const off=offsetTotal(state.offsets), red=reductionTotal(state.reductions);
+  const net=Math.max(0,c.total-off-red);
+  const K=[
+    {l:'전체 두수',v:fmt(nA),u:'두',d:'한우 '+state.animals.filter(a=>a.type==='한우').length+' · 젖소 '+state.animals.filter(a=>a.type==='젖소').length,ic:'🐄',bg:'var(--brand-bg)'},
+    {l:'이상 알림',v:fmt(warn+risk),u:'두',d:'주의 '+warn+' · 위험 '+risk,ic:'⚠️',bg:'var(--amber-bg)',dl:risk?'down':'up'},
+    {l:'총 배출량',v:fmt1(c.total),u:'tCO₂e/년',d:'장내발효 최대 부문',ic:'🏭',bg:'var(--red-bg)'},
+    {l:'상쇄량',v:fmt1(off),u:'tCO₂e/년',d:'조림·바이오차·크레딧',ic:'♻️',bg:'var(--violet-bg)'},
+    {l:'전력 생산',v:fmt(mwh),u:'MWh/년',d:'그리드 대체 '+fmt1(avoid)+' tCO₂e',ic:'⚡',bg:'var(--cyan-bg)'},
+    {l:'예상 감축',v:fmt1(red),u:'tCO₂e/년',d:'감축 조치 적용분',ic:'🎯',bg:'var(--blue-bg)'},
+    {l:'순배출',v:fmt1(net),u:'tCO₂e/년',d:'총배출 − 상쇄 − 감축',ic:'📉',bg:'var(--brand-bg)'},
+    {l:'탄소 자립률',v:fmt1((off+red)/Math.max(c.total,1)*100),u:'%',d:'배출 대비 상쇄+감축 비율',ic:'🌳',bg:'var(--violet-bg)'}
+  ];
+  $('#kpiGrid').innerHTML=K.map(k=>`<div class="card kpi"><div class="k-icon">${k.ic}</div>
+    <div class="k-label">${k.l}</div><div class="k-value">${k.v}<small>${k.u}</small></div>
+    <div class="k-delta"><span class="${k.dl||'up'}">${esc(k.d)}</span></div></div>`).join('');
+}
+function renderDashAlerts(){
+  const now=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  const hot=state.facilities.filter(f=>f.sensors.temp>30);
+  const hi=state.facilities.filter(f=>f.sensors.hum>75);
+  const list=[];
+  hot.forEach(f=>list.push({ic:'🔥',bg:'var(--red-bg)',t:`${f.name} 온도 경보`,d:`${f1(f.sensors.temp)}°C — 30°C 초과`}));
+  hi.forEach(f=>list.push({ic:'💧',bg:'var(--cyan-bg)',t:`${f.name} 습도 경보`,d:`${f1(f.sensors.hum)}% — 75% 초과`}));
+  alerts.slice(0,4).forEach(a=>list.push({ic:a.ic,bg:a.bg,t:a.title,d:a.desc}));
+  const html=list.length?list.slice(0,6).map(x=>`<div class="al-item"><div class="a-ic" style="background:${x.bg}">${x.ic}</div>
+    <div style="flex:1"><div class="a-t">${esc(x.t)}</div><div class="a-d">${esc(x.d)} · ${now}</div></div></div>`).join('')
+    :'<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:24px 0">모든 시설 정상 작동 중입니다</div>';
+  $('#dashAlerts').innerHTML=html;
+}
+function renderDashDonut(){
+  const c=calcCarbon(state.metrics,state.factors);
+  const colors=['#c62828','#e07b39','#e0a800','#1d4ed8','#6d28d9','#0e7490'];
+  donutChart($('#dashDonut'),c.bySource.map((x,i)=>({label:x.k,value:x.v,color:colors[i%colors.length]})));
+}
+function renderDashEnergy(){
+  const pe=powerAvoided(state.energy,state.factors);
+  barH($('#dashEnergy'),pe.map(e=>({label:e.name,value:e.tco2,unit:'tCO₂e'})),'#0e7490');
+}
+function renderDashReductions(){
+  const on=state.reductions.filter(r=>r.on);
+  $('#dashReductions').innerHTML=on.length?on.map(r=>`<div class="kv"><span class="k">🎯 ${esc(r.name)}</span><span class="v" style="color:var(--brand)">-${fmt1(r.tco2)} t</span></div>`).join('')
+    :'<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:24px 0">적용 중인 감축 조치가 없습니다</div>';
+}
+function renderDashHealth(){
+  const h={건강:0,주의:0,위험:0};
+  state.animals.forEach(a=>h[a.health]=(h[a.health]||0)+1);
+  const t=state.animals.length||1;
+  const colors={건강:'var(--brand)',주의:'#f59e42',위험:'#c62828'};
+  $('#dashHealth').innerHTML=Object.entries(h).map(([k,v])=>`<div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px">
+      <span class="badge ${k==='건강'?'b-green':k==='주의'?'b-amber':'b-red'}">${k}</span><span>${fmt(v)}두 · ${fmt1(v/t*100)}%</span></div>
+    <div class="meter ${k==='위험'?'red':''}"><i style="width:${v/t*100}%;background:${colors[k]}"></i></div></div>`).join('');
+}
+function renderDashCare(){
+  const care=state.animals.filter(a=>a.health!=='건강').sort((a,b)=>(a.health==='위험'?-1:1)-(b.health==='위험'?-1:1)).slice(0,8);
+  $('#dashCare').innerHTML=care.length?care.map(a=>`<div class="al-item"><div class="a-ic" style="background:${a.health==='위험'?'var(--red-bg)':'var(--amber-bg)'}">${a.health==='위험'?'🚨':'⚠️'}</div>
+    <div style="flex:1"><div class="a-t">${esc(a.name)} <span class="badge ${a.health==='위험'?'b-red':'b-amber'}" style="margin-left:4px">${a.health}</span></div>
+    <div class="a-d">${a.ear} · ${a.type} · ${a.zone} · ${fmt(a.weight)}kg</div></div>
+    <button class="btn btn-outline btn-sm" data-care="${a.id}">케어</button></div>`).join('')
+    :'<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:24px 0">모든 두수가 건강합니다 🎉</div>';
+}
+
+/* ═══════════ Animals ═══════════ */
+function filteredAnimals(){
+  const q=$('#anSearch').value.trim().toLowerCase();
+  const z=$('#anZone').value,tp=$('#anType').value,h=$('#anHealth').value,s=$('#anSort').value;
+  let arr=state.animals.filter(a=>(!q||a.name.toLowerCase().includes(q)||a.ear.toLowerCase().includes(q))&&(!z||a.zone===z)&&(!tp||a.type===tp)&&(!h||a.health===h));
+  const sorters={ear:(a,b)=>+a.ear.replace(/\D/g,'')-+b.ear.replace(/\D/g,''),name:(a,b)=>a.name.localeCompare(b.name,'ko'),weightD:(a,b)=>b.weight-a.weight,weightA:(a,b)=>a.weight-b.weight};
+  return arr.sort(sorters[s]||sorters.ear);
+}
+function renderAnimals(){
+  const sel=new Set($$('#anTbody input[type=checkbox]:checked').map(c=>c.dataset.an));
+  const arr=filteredAnimals();
+  const risk=state.animals.filter(a=>a.health==='위험').length;
+  $('#anSub').textContent=`전체 ${fmt(state.animals.length)}두 · ${arr.length}두 표시 · 건강 ${state.animals.filter(a=>a.health==='건강').length} · 주의 ${state.animals.filter(a=>a.health==='주의').length} · 위험 ${risk}`;
+  $('#anCount').textContent=`${fmt(arr.length)}두`;
+  $('#anTbody').innerHTML=arr.length?arr.map(a=>`<tr data-id="${a.id}" class="clickable">
+    <td onclick="event.stopPropagation()"><input type="checkbox" data-an="${a.id}" ${sel.has(a.id)?'checked':''}></td>
+    <td><b>${esc(a.ear)}</b></td><td>${esc(a.name)}</td><td>${a.type==='한우'?'🐂':'🐄'} ${a.type}</td>
+    <td><span class="badge b-gray">${a.zone}</span></td><td>${fmt(a.weight)}</td><td>${a.age}개월</td>
+    <td>${a.type==='젖소'?(a.pregnant?'🤰 임신':'—'):'—'}</td>
+    <td><span class="badge ${a.health==='건강'?'b-green':a.health==='주의'?'b-amber':'b-red'}">${a.health}</span></td>
+    <td style="color:var(--muted)">${a.lastCheck}</td>
+    <td>${a.health!=='건강'?'🚨':''}</td>
+    <td><button class="icon-btn" data-care="${a.id}" title="케어">🩺</button></td>
+  </tr>`).join(''):'<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:30px">조건에 맞는 두수가 없습니다</td></tr>';
+  $('#bulkDelBtn').classList.toggle('hidden',!$('#anTbody input[type=checkbox]:checked'));
+}
+function openAnimal(id){
+  const a=state.animals.find(x=>x.id===id);if(!a)return;
+  editing=a;
+  $('#anModalTitle').textContent=`🩺 ${a.name} — ${a.ear}`;
+  $('#anModalBody').innerHTML=`
+    <div class="grid g3" style="gap:10px">
+      <div class="fld"><label>이름</label><input id="eName" value="${esc(a.name)}"></div>
+      <div class="fld"><label>구역</label><select id="eZone">${['Z1','Z2','Z3','Z4'].map(z=>`<option ${a.zone===z?'selected':''}>${z}</option>`).join('')}</select></div>
+      <div class="fld"><label>체중 (kg)</label><input id="eWeight" type="number" value="${a.weight}"></div>
+      <div class="fld"><label>월령</label><input id="eAge" type="number" value="${a.age}"></div>
+      <div class="fld"><label>건강</label><select id="eHealth"><option ${a.health==='건강'?'selected':''}>건강</option><option ${a.health==='주의'?'selected':''}>주의</option><option ${a.health==='위험'?'selected':''}>위험</option></select></div>
+      <div class="fld"><label>최종 체크</label><input id="eCheck" type="date" value="${a.lastCheck}"></div>
+    </div>
+    ${a.type==='젖소'?`<div class="fld"><label>임신</label><select id="ePreg"><option value="true" ${a.pregnant?'selected':''}>임신</option><option value="false" ${!a.pregnant?'selected':''}>비임신</option></select></div>`:''}
+    <div class="fld"><label>케어 메모</label><textarea id="eMemo" rows="3" style="border:1.5px solid var(--line);border-radius:9px;padding:9px 12px;font-family:inherit;font-size:13px;resize:vertical">${esc(a.memo||'')}</textarea></div>
+    <div style="background:#f7f9f6;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;color:var(--muted)">
+      <b style="color:var(--ink)">📋 케어 정보</b><br>품종: ${a.type} · 귀표: ${a.ear} · 입사 이후 경과일: ${Math.floor((Date.now()-new Date('2026-01-01'))/864e5)}일</div>`;
+  $('#anSaveBtn').classList.remove('hidden');
+  $('#anModalBg').classList.add('open');
+}
+function saveAnimal(){
+  if(!editing)return;
+  Object.assign(editing,{name:$('#eName').value.trim()||editing.name,zone:$('#eZone').value,weight:+$('#eWeight').value||editing.weight,age:+$('#eAge').value||editing.age,health:$('#eHealth').value,lastCheck:$('#eCheck').value,memo:$('#eMemo').value});
+  if($('#ePreg'))editing.pregnant=$('#ePreg').value==='true';
+  if(editing.health!=='위험')editing.health==='건강'?addAlert('ok',`${editing.name} 건강 회복`,`${editing.ear} 건강 상태가 '건강'으로 갱신됨`):null;
+  save();renderAll();$('#anModalBg').classList.remove('open');editing=null;
+}
+function openAdd(){
+  $('#addType').value='한우';$('#addName').value='';$('#addWeight').value=500;$('#addAge').value=24;$('#addHealth').value='건강';
+  $('#addModalBg').classList.add('open');
+}
+function addAnimal(){
+  const type=$('#addType').value;
+  const a={id:uid('AN'),ear:'KR-'+Date.now().toString().slice(-7),name:$('#addName').value.trim()||(type==='한우'?'새송아지':'새 젖소'),type,zone:$('#addZone').value,weight:+$('#addWeight').value,age:+$('#addAge').value,pregnant:type==='젖소'?false:false,health:$('#addHealth').value,lastCheck:new Date().toISOString().slice(0,10),memo:'',manual:true};
+  state.animals.unshift(a);save();renderAll();
+  addAlert('ok',`${a.name} 추가됨`,`${a.ear} · ${a.type} · ${a.zone} · ${fmt(a.weight)}kg`);
+  $('#addModalBg').classList.remove('open');
+}
+function deleteSelected(){
+  const sel=$$('#anTbody input[type=checkbox]:checked').map(c=>c.dataset.an);
+  if(!sel.length)return;
+  if(!confirm(`${sel.length}두를 삭제할까요?`))return;
+  state.animals=state.animals.filter(a=>!sel.includes(a.id));save();renderAll();
+  addAlert('info',`두수 ${sel.length}두 삭제`,`목록에서 제거되었습니다`);
+}
+
+/* ═══════════ Smart Farm ═══════════ */
+const SENS_CFG={temp:{nm:'온도',unit:'°C',hi:30,lo:5,min:-5,max:45},hum:{nm:'습도',unit:'%',hi:75,min:20,max:95},co2:{nm:'CO₂',unit:'ppm',hi:1200,min:200,max:3000},light:{nm:'조도',unit:'lx',lo:100,min:0,max:800}};
+const f1=n=>Math.round(n*10)/10;
+function devStatus(f,c){
+  if(!c.auto)return c.on?'<span class="b-green badge">작동</span>':'<span class="b-gray badge">정지</span>';
+  return c.on?'<span class="b-green badge">자동 작동</span>':'<span class="b-gray badge">자동 대기</span>';
+}
+function renderFacilities(){
+  $('#facGrid').innerHTML=state.facilities.map(f=>{
+    const sens=Object.entries(f.sensors).map(([k,v])=>{const cfg=SENS_CFG[k];const pct=clamp(v/(cfg.hi||cfg.lo||100)*100,0,100);return`
+      <div class="sensor"><div class="s-nm">${cfg.nm}</div>
+      <div class="s-v" style="color:${(cfg.hi&&v>cfg.hi)||(cfg.lo&&v<cfg.lo)?'var(--red)':'var(--ink)'}">${f1(v)}<small style="color:var(--muted);font-weight:600"> ${cfg.unit}</small></div>
+      <div class="meter ${(cfg.hi&&v>cfg.hi)?'red':''}" style="height:5px;margin-top:4px"><i style="width:${pct}%"></i></div></div>`;}).join('');
+    const devs=Object.entries(f.devices).map(([c,d])=>`
+      <div class="ctrl"><span>${d.name==='환풍기'?'🌬':d.name==='히터'?'🔥':d.name==='제습기'?'💧':d.name==='급수기'?'🚰':d.name==='살균등'?'💡':d.name==='교반기'?'🌀':d.name==='탈취팬'?'💨':'🛡'} ${d.name}</span>
+      <span style="display:flex;align-items:center;gap:6px">${devStatus(f,d)}
+        <label class="sw" title="자동 모드"><input type="checkbox" data-auto="${f.id},${c}" ${d.auto?'checked':''}><span class="sl"></span></label>
+        <label class="sw" title="수동 제어"><input type="checkbox" data-pwr="${f.id},${c}" ${d.on?'checked':''}><span class="sl"></span></label></span></div>`).join('');
+    return `<div class="card"><div class="fac-head"><div class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--brand-bg);display:flex;align-items:center;justify-content:center;font-size:17px">🏠</div>
+      <div class="nm">${f.name}<div style="font-size:11px;color:var(--muted);font-weight:600">${f.id} · ${f.zone} · ${f.type}</div></div>
+      <span class="badge b-green">● 연결</span></div>
+      <div class="sens-grid">${sens}</div><div class="ctrl-grid">${devs}</div></div>`;
+  }).join('');
+}
+function renderRules(){
+  $('#ruleTbody').innerHTML=state.rules.map((r,i)=>{
+    const cfg=SENS_CFG[r.sensor];
+    const [fid,cid]=r.dev.split(':');
+    const f=state.facilities.find(x=>x.id===fid);
+    const d=f?f.devices[cid]:null;
+    return `<tr>
+      <td><span class="badge b-violet">R${i+1}</span></td>
+      <td>${cfg.nm} ${r.op==='gt'?'&gt;':'&lt;'} <b>${r.val}${cfg.unit}</b></td>
+      <td>${f?esc(f.name):'?'} · ${d?esc(d.name):'?'} → <b>${r.action==='on'?'켜기':'끄기'}</b></td>
+      <td><label class="sw"><input type="checkbox" data-rule="${r.id}" ${r.on?'checked':''}><span class="sl"></span></label></td>
+      <td style="color:var(--muted)">${r.last?r.last:'발동 이력 없음'}</td>
+      <td style="text-align:right"><button class="icon-btn" data-run="${r.id}" title="즉시 실행">▶</button>
+      <button class="icon-btn" data-delrule="${r.id}" title="삭제" style="color:var(--red)">🗑</button></td></tr>`;
+  }).join('');
+}
+function renderEnergy(){
+  const pe=powerAvoided(state.energy,state.factors);
+  const max=Math.max(...state.energy.map(e=>e.mwh),1);
+  const ic={solar:'☀️',wind:'🌬',biogas:'♨️'};
+  const bg={solar:'var(--amber-bg)',wind:'var(--cyan-bg)',biogas:'var(--brand-bg)'};
+  $('#energyGrid').innerHTML=state.energy.map(e=>{const a=pe.find(x=>x.id===e.id);return`
+    <div class="card"><div class="fac-head"><div class="ic" style="background:${bg[e.kind]}">${ic[e.kind]}</div>
+      <div class="nm">${e.name}<div style="font-size:11px;color:var(--muted);font-weight:600">${e.cap} · ${esc(e.note)}</div></div>
+      <span class="badge b-green">생산 중</span></div>
+      <div class="grid g2" style="gap:10px;margin-bottom:10px">
+        <div><div style="font-size:22px;font-weight:800">${fmt(e.mwh)}<small style="font-size:12px;color:var(--muted)"> MWh/년</small></div><div style="font-size:11.5px;color:var(--muted)">발전량</div></div>
+        <div><div style="font-size:22px;font-weight:800;color:var(--brand)">${fmt1(a.tco2)}<small style="font-size:12px;color:var(--muted)"> tCO₂e</small></div><div style="font-size:11.5px;color:var(--muted)">그리드 대체</div></div>
+      </div>
+      <div class="meter" style="height:7px"><i style="width:${e.mwh/max*100}%;background:${e.color}"></i></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">설비 가동률 <b style="color:var(--ink)">${fmt1(78+Math.random()*18)}%</b> · 무탄소 전력</div></div>`;}).join('');
+}
+function evalRules(){
+  const now=Date.now();
+  state.rules.filter(r=>r.on).forEach(r=>{
+    const[fid,cid]=r.dev.split(':');
+    const f=state.facilities.find(x=>x.id===fid);if(!f)return;
+    const v=f.sensors[r.sensor];
+    const hit=r.op==='gt'?v>r.val:v<r.val;
+    if(hit&&(!r.last||(now-r.last)>r.cooldown*60e3)){
+      const d=f.devices[cid];if(d){d.on=r.action==='on';sendControl(fid,cid,d.on);}
+      r.last=new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      const cfg=SENS_CFG[r.sensor];
+      addAlert('warn',`${f.name} 규칙 발동`,`${cfg.nm} ${f1(v)}${cfg.unit} — ${d?d.name:''} ${r.action==='on'?'ON':'OFF'}`);
+    }
+  });
+}
+function addRule(){
+  const[fid,cid]=$('#ruleDev').value.split(':');
+  const f=state.facilities.find(x=>x.id===fid);if(!f)return;
+  state.rules.push({id:uid('RL'),sensor:$('#ruleSensor').value,op:$('#ruleOp').value,val:+$('#ruleVal').value,dev:$('#ruleDev').value,action:$('#ruleAction').value,on:true,last:null,cooldown:10});
+  save();renderRules();$('#ruleModalBg').classList.remove('open');
+  addAlert('ok',`자동화 규칙 추가`,`${f.name} · ${SENS_CFG[$('#ruleSensor').value].nm} 조건`);
+}
+
+/* ═══════════ Carbon ═══════════ */
+function renderCarbon(){
+  const c=calcCarbon(state.metrics,state.factors);
+  const off=offsetTotal(state.offsets),red=reductionTotal(state.reductions);
+  const net=Math.max(0,c.total-off-red);
+  $('#carbonKpi').innerHTML=[
+    {l:'총 배출량',v:fmt1(c.total),u:'tCO₂e/년',d:'6개 부문 합산',ic:'🏭',bg:'var(--red-bg)'},
+    {l:'상쇄량',v:fmt1(off),u:'tCO₂e/년',d:'조림·바이오차·크레딧',ic:'♻️',bg:'var(--violet-bg)'},
+    {l:'예상 감축',v:fmt1(red),u:'tCO₂e/년',d:'감축 조치 적용분',ic:'🎯',bg:'var(--blue-bg)'},
+    {l:'순배출 (넷제로 잔여)',v:fmt1(net),u:'tCO₂e/년',d:'총배출 − 상쇄 − 감축',ic:'🌍',bg:net<10?'var(--brand-bg)':'var(--amber-bg)'}
+  ].map(k=>`<div class="card kpi"><div class="k-icon">${k.ic}</div><div class="k-label">${k.l}</div><div class="k-value">${k.v}<small>${k.u}</small></div><div class="k-delta"><span class="up">${esc(k.d)}</span></div></div>`).join('');
+  const colors=['#c62828','#e07b39','#e0a800','#1d4ed8','#6d28d9','#0e7490'];
+  barV($('#carbonBars'),c.bySource.map((x,i)=>({...x,color:colors[i]})));
+  renderSensorPanel(c);
+  const pe=powerAvoided(state.energy,state.factors);
+  donutChart($('#powerDonut'),pe.map(e=>({label:e.name,value:e.tco2,color:e.color})));
+  $('#powerTable').innerHTML=pe.map(e=>`<div class="kv"><span class="k">${esc(e.name)}</span><span class="v">${fmt(e.mwh)} MWh → ${fmt1(e.tco2)} t</span></div>`).join('');
+  $('#powerTotal').textContent=`${fmt1(pe.reduce((s,e)=>s+e.tco2,0))} tCO₂e`;
+  $('#offsetList').innerHTML=state.offsets.map((o,i)=>`<div class="al-item"><div class="a-ic" style="background:var(--violet-bg)">${['🌲','🌱','🎫'][i%3]}</div>
+    <div style="flex:1"><div class="a-t">${esc(o.name)} <span class="badge b-violet" style="margin-left:4px">-${fmt1(o.tco2)} t</span></div>
+    <div class="a-d">${esc(o.type)} · ${fmt(o.volume)}${esc(o.unit)} · ${esc(o.note)}</div></div>
+    <button class="icon-btn" data-delo="${o.id}" style="color:var(--red)">🗑</button></div>`).join('')||'<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:16px 0">상쇄 항목이 없습니다</div>';
+  $('#reductionList').innerHTML=state.reductions.map(r=>`<div class="al-item"><div class="a-ic" style="background:var(--blue-bg)">🎯</div>
+    <div style="flex:1"><div class="a-t">${esc(r.name)} <span class="badge b-blue" style="margin-left:4px">-${fmt1(r.tco2)} t/년</span></div>
+    <div class="a-d">${esc(r.desc)}</div></div>
+    <label class="sw" title="적용"><input type="checkbox" data-red="${r.id}" ${r.on?'checked':''}><span class="sl"></span></label>
+    <button class="icon-btn" data-delrd="${r.id}" style="color:var(--red)">🗑</button></div>`).join('');
+  renderRoadmap(c,off,red);
+  const d0=new Date(state.metrics.start);
+  const days=Math.max((Date.now()-state.metrics.start)/864e5,0.1)||1;
+  const agg=[
+    ['전력 사용',state.metrics.elec_kwh,'kWh',fmt1(c.daily(state.metrics.elec_kwh)),'kWh/일',c.elec],
+    ['경유 사용',state.metrics.diesel_l,'L',fmt1(c.daily(state.metrics.diesel_l)),'L/일',c.diesel],
+    ['사료 투입',state.metrics.feed_kg,'kg',fmt1(c.daily(state.metrics.feed_kg)),'kg/일',c.feed],
+    ['수송 주행',state.metrics.trans_km,'km',fmt1(c.daily(state.metrics.trans_km)),'km/일',c.trans],
+    ['장내발효 CH₄',state.metrics.enteric_ch4,'kg/일',fmt1(state.metrics.enteric_ch4),'kg CH₄/일',c.enteric],
+    ['분뇨관리 CH₄',state.metrics.manure_ch4,'kg/일',fmt1(state.metrics.manure_ch4),'kg CH₄/일',c.manure]
+  ];
+  $('#actTable').innerHTML=`
+    <div class="tbl-wrap" style="margin-top:6px"><table>
+      <thead><tr><th>항목</th><th>누적 계측량</th><th>일일 평균</th><th>연간 배출</th><th>배출량 tCO₂e/년</th></tr></thead>
+      <tbody>${agg.map(([k,cum,u,daily,du,tco2])=>`<tr>
+        <td><b>${k}</b></td><td>${fmt(cum)} <small style="color:var(--muted)">${u}</small></td>
+        <td>${daily} <small style="color:var(--muted)">${du}</small></td>
+        <td>계측 자동 환산</td><td><b style="color:var(--red)">${fmt1(tco2)}</b></td></tr>`).join('')}
+        <tr><td colspan="4" style="text-align:right"><b>총 배출량</b></td><td><b style="color:var(--red);font-size:14px">${fmt1(c.total)} tCO₂e/년</b></td></tr>
+      </tbody></table></div>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.7">
+      📅 계측 시작 ${d0.toLocaleDateString('ko-KR')} · 경과 <b>${fmt(Math.round(days))}일</b> — 누적 센서값을 일일 평균으로 환산해 연간 배출량을 자동 산출합니다.
+      두수 기반 추정 대비 <b style="color:var(--ink)">장내발효 ${fmt1(c.estEnteric)} t</b> · <b style="color:var(--ink)">분뇨 ${fmt1(c.estManure)} t</b> 예상.</div>`;
+}
+function renderRoadmap(c,off,red){
+  const net=Math.max(0,c.total-off-red);
+  const pOff=off/c.total*100,pRed=red/c.total*100;
+  $('#roadmap').innerHTML=`
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">배출 대비 상쇄 + 감축 균형</div>
+    <div style="position:relative;height:34px;background:#e9eee8;border-radius:10px;overflow:hidden;display:flex">
+      <div style="width:${Math.min(100,pOff)}%;background:linear-gradient(90deg,#a78bfa,#6d28d9);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#fff">상쇄 ${fmt1(off)}</div>
+      <div style="width:${Math.min(100,pRed)}%;background:linear-gradient(90deg,#60a5fa,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#fff">감축 ${fmt1(red)}</div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:${net<10?'var(--brand)':'#b45309'}">잔여 ${fmt1(net)} t</div></div>
+    <div class="grid g3" style="gap:10px;margin-top:14px">
+      <div style="text-align:center"><div style="font-size:11px;color:var(--muted);font-weight:700">현재</div><div style="font-size:18px;font-weight:800;color:var(--red)">${fmt1(c.total)}</div><div style="font-size:10.5px;color:var(--muted)">총 배출 tCO₂e</div></div>
+      <div style="text-align:center;border-left:1px solid var(--line)"><div style="font-size:11px;color:var(--muted);font-weight:700">2028 목표</div><div style="font-size:18px;font-weight:800;color:var(--blue)">${fmt1(Math.max(0,c.total*0.55))}</div><div style="font-size:10.5px;color:var(--muted)">-45% 배출 tCO₂e</div></div>
+      <div style="text-align:center;border-left:1px solid var(--line)"><div style="font-size:11px;color:var(--muted);font-weight:700">2050 넷제로</div><div style="font-size:18px;font-weight:800;color:var(--brand)">0</div><div style="font-size:10.5px;color:var(--muted)">완전 상쇄 목표</div></div>
+    </div>
+    <div style="margin-top:14px;font-size:11.5px;color:var(--muted);line-height:1.7">
+      💡 감축 조치 <b style="color:var(--ink)">${fmt1(red)} t</b> + 상쇄 <b style="color:var(--ink)">${fmt1(off)} t</b> 적용 시 현재 순배출은 <b style="color:var(--ink)">${fmt1(net)} tCO₂e/년</b>입니다. 모든 감축 조치를 활성화하면 추가로 <b style="color:var(--brand)">${fmt1(state.reductions.filter(r=>!r.on).reduce((s,r)=>s+r.tco2,0))} t</b>을 줄일 수 있습니다.</div>`;
+}
+
+/* ═══════════ Sensor panel & Gateway ═══════════ */
+function renderSensorPanel(c){
+  const el=$('#sensorPanel');if(!el)return;
+  const gw=state.gateway.connected;
+  const src=gw?'실측 (게이트웨이)':(state.sim.on?'시뮬레이션':'수동');
+  $('#sensLive').textContent=gw?'● 실측 중':'● 측정 중';
+  $('#sensLive').className='badge '+(gw?'b-green':'b-amber');
+  const items=SENSOR_DEFS.map(d=>{
+    const s=sensors[d.id];
+    const live=d.cumulative?(state.metrics[CUM_KEY[d.kind]]||0):s.value;
+    const unit=d.cumulative?`${d.unit} (누적)`:d.unit;
+    const mode=s.mode==='real'?'실측':'시뮬';
+    const ago=Math.max(0,Math.round((Date.now()-s.ts)/1000));
+    return `<div style="background:#f7f9f6;border:1px solid var(--line);border-radius:10px;padding:10px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${d.icon}</span>
+      <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.name)}</div>
+      <div style="font-size:15px;font-weight:800">${d.kind==='temp'?f1(s.value):d.kind==='co2'?fmt(s.value):d.kind==='enteric'||d.kind==='manure'?fmt1(s.value):fmt(live)} <small style="font-size:10px;color:var(--muted)">${unit}</small></div></div>
+      <span class="badge ${s.mode==='real'?'b-green':'b-gray'}">${mode}</span></div>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:6px">${ago<90?ago+'초 전':new Date(s.ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</div></div>`;
+  }).join('');
+  el.innerHTML=`<div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.6">
+    📡 수집 소스: <b style="color:var(--ink)">${src}</b> · 측정 시작 ${new Date(state.metrics.start).toLocaleDateString('ko-KR')} · 자동 환산 중
+    ${gw?'':` <button class="btn btn-outline btn-sm" id="simNow">⚙️ 시뮬레이션 가동</button>`}</div>
+    <div class="grid g2" style="gap:8px">${items}</div>`;
+}
+function connectGateway(){
+  if(!state.gateway.on)return;
+  const base='http://'+state.gateway.host+':'+state.gateway.port;
+  let fail=0;
+  try{
+    if(es)es.close();
+    es=new EventSource(base+'/events');
+    es.onopen=()=>{
+      fail=0;
+      state.gateway.connected=true;state.sim.on=false;save();renderAll();
+      addAlert('ok','게이트웨이 연결됨','아두이노 센서 실측 데이터 수신 시작');
+    };
+    es.onerror=()=>{
+      // EventSource는 자동 재연결을 시도함 — 3회 연속 실패 시 중단하고 시뮬레이션으로 전환
+      if(++fail>=3){
+        try{es.close();}catch(_){}es=null;
+        state.gateway.connected=false;state.gateway.on=false;
+      }
+      state.gateway.connected=false;
+      if(state.gateway.on)state.sim.on=true;save();renderAll();
+    };
+    es.onmessage=e=>{
+      try{
+        const m=JSON.parse(e.data);
+        if(m.type==='reading'&&m.sensor){
+          ingestReading(m.sensor,+m.value,'real');
+          if(Math.random()<0.2){renderCarbon();renderKpis();renderDashDonut();}
+        }else if(m.type==='status'){
+          state.gateway.connected=true;state.sim.on=false;renderSensorPanel();
+        }
+      }catch(_){}
+    };
+  }catch(_){state.gateway.connected=false;}
+}
+function disconnectGateway(){
+  if(es){try{es.close();}catch(_){}es=null;}
+  state.gateway.connected=false;
+  state.gateway.on=false;
+  state.sim.on=true;
+  save();renderAll();
+  addAlert('info','게이트웨이 연결 해제','시뮬레이션 모드로 전환합니다');
+}
+function sendControl(fid,cid,on){
+  if(!state.gateway.connected)return;
+  fetch('http://'+state.gateway.host+':'+state.gateway.port+'/control',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({device:fid+':'+cid,state:on?'on':'off'})
+  }).catch(()=>{});
+}
+
+/* ═══════════ Settings ═══════════ */
+function renderSettings(){
+  $('#hdFarm').textContent='🌾 '+state.farm.name;
+  $('#setName').value=state.farm.name;$('#setLoc').value=state.farm.loc;$('#setArea').value=state.farm.area;
+  $('#setGwp').value=state.factors.gwp;$('#setElec').value=state.factors.elec;$('#setDiesel').value=state.factors.diesel;
+  $('#setFeed').value=state.factors.feed;$('#setTrans').value=state.factors.trans;
+  const gwEl=$('#gwState');
+  if(gwEl){
+    gwEl.textContent=state.gateway.connected?'● 실측 연결':(state.sim.on?'● 시뮬레이션':'● 연결 안 됨');
+    gwEl.className='badge '+(state.gateway.connected?'b-green':'b-amber');
+    $('#gwHost').value=state.gateway.host;$('#gwPort').value=state.gateway.port;
+    const st=$('#simToggle');if(st)st.checked=state.sim.on;
+  }
+  $('#methodNote').innerHTML='<b>장내발효</b>: 한우 62 / 젖소 112 kg CH₄·두⁻¹·년⁻¹ × GWP '+state.factors.gwp+'<br><b>분뇨관리</b>: 고상 1.0 · 액상 1.3 · 바이오가스 0.6 계수 적용<br><b>전력</b>: 그리드 계수 '+state.factors.elec+' tCO₂e/MWh (KPX 2023)<br><b>경유</b>: '+state.factors.diesel+' tCO₂e/L · <b>사료</b>: '+state.factors.feed+' tCO₂e/톤<br><b>수송</b>: '+state.factors.trans+' tCO₂e/km · <b>상쇄</b>: 조림·바이오차·배출권<br>📡 <b>계측 방식</b>: 센서값을 일일 평균 → 연간 환산으로 자동 산출 (수동 입력 없음)';
+  try{$('#storageSize').textContent=(localStorage.getItem(LS_KEY)||'').length>0?Math.round((localStorage.getItem(LS_KEY)||'').length/1024)+' KB':'0 KB';}catch(e){$('#storageSize').textContent='-';}
+}
+
+/* ═══════════ Simulation tick ═══════════ */
+function tick(){
+  if(state.sim.on)simReading();
+  state.facilities.forEach(f=>{
+    f.sensors.temp=f1(clamp(jitter(f.sensors.temp,0.05),8,38));
+    f.sensors.hum=Math.round(clamp(jitter(f.sensors.hum,0.06),30,92));
+    f.sensors.co2=Math.round(clamp(jitter(f.sensors.co2,0.07),250,2600));
+    f.sensors.light=Math.round(clamp(jitter(f.sensors.light,0.08),60,650));
+  });
+  evalRules();
+  if(Math.random()<0.12){const f=state.facilities[Math.floor(Math.random()*state.facilities.length)];addAlert('info',`${f.name} 센서 점검 완료`,`모든 센서 정상 수신 중`);}
+  renderFacilities();renderRules();renderDashAlerts();renderDashDonut();
+}
+function renderAll(){
+  $('#hdDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  $('#dbSub').textContent=state.farm.name+' · '+state.farm.loc+' · '+state.farm.area+'ha · 5초 실시간 갱신';
+  const sf=$('#sfLive');
+  if(sf)sf.textContent=state.gateway.connected?'● 하드웨어 연동':(state.sim.on?'● 시뮬레이션':'● 실시간');
+  renderKpis();renderDashAlerts();renderDashDonut();renderDashEnergy();renderDashReductions();renderDashHealth();renderDashCare();
+  renderAnimals();renderFacilities();renderRules();renderEnergy();renderCarbon();renderSettings();renderAlerts();
+}
+
+/* ═══════════ Events ═══════════ */
+function bind(){
+  document.addEventListener('change',e=>{
+    const t=e.target;
+    if(t.id==='anAllChk'){$$('#anTbody input[type=checkbox]').forEach(c=>c.checked=t.checked);renderAnimals();return;}
+    if(t.dataset.an!==undefined){renderAnimals();return;}
+    if(t.dataset.auto){const[fid,cid]=t.dataset.auto.split(',');const f=state.facilities.find(x=>x.id===fid);f.devices[cid].auto=t.checked;if(t.checked)f.devices[cid].on=false;save();renderFacilities();return;}
+    if(t.dataset.pwr){const[fid,cid]=t.dataset.pwr.split(',');const f=state.facilities.find(x=>x.id===fid);f.devices[cid].on=t.checked;f.devices[cid].auto=false;sendControl(fid,cid,t.checked);save();renderFacilities();addAlert(t.checked?'ok':'info',`${f.name} ${f.devices[cid].name} ${t.checked?'수동 ON':'수동 OFF'}`,'수동 제어');return;}
+    if(t.dataset.rule){const r=state.rules.find(x=>x.id===t.dataset.rule);r.on=t.checked;save();renderRules();addAlert(t.checked?'ok':'info',`규칙 ${r.on?'활성화':'비활성화'}`,'자동화 규칙');return;}
+    if(t.id==='simToggle'){state.sim.on=t.checked;save();renderAll();addAlert(t.checked?'info':'ok',t.checked?'시뮬레이션 모드':'실측 모드','측정 소스가 변경되었습니다');return;}
+    if(t.dataset.red){const r=state.reductions.find(x=>x.id===t.dataset.red);r.on=t.checked;save();renderCarbon();renderKpis();renderDashReductions();addAlert(r.on?'ok':'info',`감축 조치 ${r.on?'적용':'해제'}: ${r.name}`,'예상 감축 '+r.tco2+' t');return;}
+    if(t.id==='importFile'){importData(t);return;}
+  });
+  document.addEventListener('input',e=>{
+    const t=e.target;
+    if(t.id==='gwHost'||t.id==='gwPort'){return;}
+  });
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-close]');
+    if(t){$('#'+t.dataset.close).classList.remove('open');if(t.dataset.close==='anModalBg')editing=null;return;}
+    if(e.target.id==='bellBtn'){$('#drawer').classList.add('open');return;}
+    if(e.target.id==='drawerClose'){$('#drawer').classList.remove('open');return;}
+    if(e.target.id==='addAnimalBtn'||e.target.id==='quickAdd'){openAdd();return;}
+    if(e.target.id==='addSave'){addAnimal();return;}
+    if(e.target.id==='anSaveBtn'){saveAnimal();return;}
+    if(e.target.id==='bulkDelBtn'){deleteSelected();return;}
+    if(e.target.id==='selAll'){$$('#anTbody input[type=checkbox]').forEach(c=>c.checked=true);renderAnimals();return;}
+    if(e.target.id==='addRuleBtn'){
+      ruleDevPool=[];state.facilities.forEach(f=>Object.keys(f.devices).forEach(c=>ruleDevPool.push({fid:f.id,cid:c,label:f.name+' · '+f.devices[c].name})));
+      $('#ruleDev').innerHTML=ruleDevPool.map(x=>`<option value="${x.fid}:${x.cid}">${esc(x.label)}</option>`).join('');
+      $('#ruleModalBg').classList.add('open');return;}
+    if(e.target.id==='ruleSave'){addRule();return;}
+    if(e.target.id==='addOffsetBtn'){
+      const n=prompt('상쇄 항목 이름 (예: 조림사업)');if(!n)return;
+      const t2=prompt('유형 (조림 / 바이오차 / 크레딧)','조림');if(!t2)return;
+      const v=parseFloat(prompt('규모 (숫자)','10'));if(isNaN(v))return;
+      const u=prompt('단위 (ha / t / tCO₂e)','ha');if(!u)return;
+      const tc=parseFloat(prompt('연간 상쇄량 tCO₂e','30'));if(isNaN(tc))return;
+      state.offsets.push({id:uid('OF'),name:n,type:t2,volume:v,unit:u,tco2:tc,note:'수동 등록'});
+      save();renderCarbon();renderKpis();addAlert('ok',`상쇄 추가: ${n}`,`-${tc} tCO₂e/년`);return;}
+    if(e.target.id==='calcNow'){if(state.sim.on)simReading();renderCarbon();renderKpis();addAlert('ok','즉시 측정 완료','센서 최신값이 반영되었습니다');return;}
+    if(e.target.id==='simNow'){state.sim.on=true;save();renderCarbon();renderAll();addAlert('info','시뮬레이션 가동','게이트웨이 없이 데모 데이터로 측정합니다');return;}
+    if(e.target.id==='saveGw'){state.gateway.host=$('#gwHost').value.trim()||'localhost';state.gateway.port=Math.max(1,Math.min(65535,+$('#gwPort').value||8765));state.gateway.on=true;save();connectGateway();renderAll();addAlert('ok','게이트웨이 설정 저장','연결을 시도합니다');return;}
+    if(e.target.id==='gwToggle'){state.gateway.connected?disconnectGateway():connectGateway();renderAll();return;}
+    if(e.target.id==='saveFarm'){state.farm.name=$('#setName').value.trim()||state.farm.name;state.farm.loc=$('#setLoc').value.trim();state.farm.area=+$('#setArea').value||0;save();renderAll();addAlert('ok','농장 정보 저장','대시보드에 반영되었습니다');return;}
+    if(e.target.id==='saveFactors'){state.factors.gwp=+$('#setGwp').value||28;state.factors.elec=+$('#setElec').value||0.472;state.factors.diesel=+$('#setDiesel').value||0.00268;state.factors.feed=+$('#setFeed').value||0.8;state.factors.trans=+$('#setTrans').value||0.00017;save();renderAll();addAlert('ok','탄소 계수 저장','재계산이 완료되었습니다');return;}
+    if(e.target.id==='exportBtn'){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='smartranch-'+new Date().toISOString().slice(0,10)+'.json';a.click();return;}
+    if(e.target.id==='importBtn'){$('#importFile').click();return;}
+    if(e.target.id==='resetBtn'){if(confirm('모든 데이터를 초기화하고 기본 예시 데이터로 되돌릴까요?')){localStorage.removeItem(LS_KEY);location.reload();}return;}
+    const care=e.target.closest('[data-care]');
+    if(care){openAnimal(care.dataset.care);return;}
+    const run=e.target.closest('[data-run]');
+    if(run){const r=state.rules.find(x=>x.id===run.dataset.run);if(r){const[fid,cid]=r.dev.split(':');const f=state.facilities.find(x=>x.id===fid);const d=f.devices[cid];d.on=r.action==='on';sendControl(fid,cid,d.on);r.last=new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});save();renderRules();renderFacilities();addAlert('info',`수동 실행: ${f.name} ${d.name}`,`${SENS_CFG[r.sensor].nm} ${r.op==='gt'?'&gt;':'&lt;'} ${r.val}`);}return;}
+    const delo=e.target.closest('[data-delo]');
+    if(delo){state.offsets=state.offsets.filter(x=>x.id!==delo.dataset.delo);save();renderCarbon();renderKpis();return;}
+    const delrd=e.target.closest('[data-delrd]');
+    if(delrd){state.reductions=state.reductions.filter(x=>x.id!==delrd.dataset.delrd);save();renderCarbon();renderKpis();renderDashReductions();return;}
+    const delr=e.target.closest('[data-delrule]');
+    if(delr){state.rules=state.rules.filter(x=>x.id!==delr.dataset.delrule);save();renderRules();return;}
+    const row=e.target.closest('tr[data-id]');
+    if(row&&!e.target.closest('input')){openAnimal(row.dataset.id);return;}
+  });
+  ['anSearch','anZone','anType','anHealth','anSort'].forEach(id=>{const el=$('#'+id);el.addEventListener('input',renderAnimals);el.addEventListener('change',renderAnimals);});
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.animals||!d.farm)throw 0;state=Object.assign(state,d);save();renderAll();addAlert('ok','데이터 가져오기 완료','파일이 적용되었습니다');}catch(e){alert('유효하지 않은 데이터 파일입니다.');}};
+  rd.readAsText(f);inp.value='';
+}
+/* ═══════════ Nav spy + Init ═══════════ */
+function navSpy(){
+  const secs=['dashboard','animals','smartfarm','carbon','settings'];
+  const pos=window.scrollY+160;
+  let cur=secs[0];
+  secs.forEach(s=>{const el=$('#sec-'+s);if(el&&el.offsetTop<=pos)cur=s;});
+  $$('#navTabs a').forEach(a=>a.classList.toggle('active',a.dataset.sec===cur));
+}
+function init(){
+  $('#addZone').innerHTML=['Z1','Z2','Z3','Z4'].map(z=>`<option>${z}</option>`).join('');
+  $('#anZone').innerHTML='<option value="">구역 전체</option>'+['Z1','Z2','Z3','Z4'].map(z=>`<option>${z}</option>`).join('');
+  $('#anType').innerHTML='<option value="">품종 전체</option><option>한우</option><option>젖소</option>';
+  bind();renderAll();window.addEventListener('scroll',navSpy,{passive:true});
+  setInterval(tick,5000);
+  $('#drawer').addEventListener('click',e=>{if(e.target===e.currentTarget)return;});
+  $$('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+  if(state.gateway.on)connectGateway();
+  addAlert('info','시스템 기동','스마트 목장 모니터링 시작 · 5초 주기 갱신 · 센서 자동 계측 중');
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
